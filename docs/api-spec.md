@@ -758,7 +758,7 @@ LLM 을 부르지 않으므로 빠르고, 쿼터를 깎지 않는다. 채팅 화
 | GET | `/api/users/me` | 프로필 조회 |
 | PATCH | `/api/users/me` | 프로필 수정 |
 | DELETE | `/api/users/me` | 회원 탈퇴 |
-| GET | `/api/users/me/stats` | 이용 통계 |
+| GET | `/api/users/me/stats` | 이용 통계 (상단바 뱃지 숫자 포함) |
 | PATCH | `/api/users/me/plan` | 내 요금제 변경 |
 | GET | `/api/users/me/activities` | 최근 활동 |
 | GET | `/api/users/me/security` | 보안 상태 |
@@ -804,8 +804,11 @@ LLM 을 부르지 않으므로 빠르고, 쿼터를 깎지 않는다. 채팅 화
 **`UserStatsResponse`**
 
 ```json
-{ "wishlistCount": 5, "feedbackCount": 12, "reportCount": 2, "unreadNotificationCount": 3 }
+{ "wishlistCount": 5, "feedbackCount": 12, "reportCount": 2, "unreadNotificationCount": 3,
+  "cartCount": 2, "cartQuantity": 4 }
 ```
+
+상단바 뱃지(찜·장바구니·알림)는 이 응답 하나로 그린다. `cartCount` 는 담긴 상품 종류 수, `cartQuantity` 는 수량 합계다(비어 있으면 둘 다 0).
 
 **`UserSettingResponse`** / **`UserSettingUpdateRequest`** (14개 필드, PATCH는 `null` 무시)
 

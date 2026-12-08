@@ -20,6 +20,13 @@ public interface CartRepository extends JpaRepository<CartItem, Long> {
 
     void deleteByUser_IdAndProduct_Id(Long userId, Long productId);
 
+    /** 장바구니에 담긴 상품 종류 수 (상단바 뱃지) */
+    long countByUser_Id(Long userId);
+
+    /** 장바구니에 담긴 수량 합계. 비어 있으면 0 */
+    @Query("SELECT COALESCE(SUM(c.quantity), 0) FROM CartItem c WHERE c.user.id = :userId")
+    long sumQuantityByUserId(@Param("userId") Long userId);
+
     @Query("SELECT SUM(c.product.price * c.quantity) FROM CartItem c WHERE c.user.id = :userId")
     Long sumTotalByUserId(Long userId);
 
