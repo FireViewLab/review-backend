@@ -11,6 +11,7 @@ import com.example.fireview.domain.notification.repository.NotificationRepositor
 import com.example.fireview.domain.onboarding.repository.UserPreferenceRepository;
 import com.example.fireview.domain.report.repository.ReportRepository;
 import com.example.fireview.domain.review.repository.ReviewFeedbackRepository;
+import com.example.fireview.domain.searchhistory.repository.SearchHistoryRepository;
 import com.example.fireview.domain.user.repository.UserSettingRepository;
 import com.example.fireview.domain.wishlist.repository.WishlistRepository;
 import lombok.RequiredArgsConstructor;
@@ -44,6 +45,7 @@ class UserDataPurger {
     private final CartEventRepository cartEventRepository;
     private final CartScheduleRepository cartScheduleRepository;
     private final ViewHistoryRepository viewHistoryRepository;
+    private final SearchHistoryRepository searchHistoryRepository;
     private final NotificationRepository notificationRepository;
     private final UserSettingRepository userSettingRepository;
     private final UserPreferenceRepository userPreferenceRepository;
@@ -69,6 +71,7 @@ class UserDataPurger {
         cartRepository.deleteAllOfUser(userId);
         wishlistRepository.deleteAllOfUser(userId);
         viewHistoryRepository.deleteAllOfUser(userId);
+        searchHistoryRepository.deleteAllOfUser(userId);
         notificationRepository.deleteAllOfUser(userId);
         userSettingRepository.deleteAllOfUser(userId);
         reviewFeedbackRepository.deleteAllOfUser(userId);
