@@ -38,7 +38,8 @@ class ProductCatalogEndpointTest {
     void setUp() {
         ProductController controller = new ProductController(productService, mock(ReviewService.class),
                 mock(DashboardService.class), mock(NaverSearchService.class), mock(NaverProductCache.class),
-                mock(DataProductCatalogService.class));
+                mock(DataProductCatalogService.class),
+                mock(com.example.fireview.domain.searchhistory.service.SearchHistoryRecorder.class));
         mvc = MockMvcBuilders.standaloneSetup(controller)
                 .setControllerAdvice(new GlobalExceptionHandler()).build();
     }
