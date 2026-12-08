@@ -17,8 +17,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -26,6 +30,7 @@ import java.util.Set;
 public class DashboardService {
 
     private static final Limit RECOMMEND_LIMIT = Limit.of(10);
+    private static final Limit RECENT_LIMIT = Limit.of(10);
     private static final double RISKY_THRESHOLD = 60.0;
 
     /**
@@ -141,10 +146,16 @@ public class DashboardService {
         return products.stream().map(ProductResponse::from).toList();
     }
 
+    /** 상품마다 한 번, 마지막으로 본 순서. 상품은 한 번에 읽고 번호 순서를 되살린다 */
     private List<ProductResponse> getRecentProducts(User user) {
-        return viewHistoryRepository.findTop10ByUser_IdOrderByViewedAtDesc(user.getId())
-                .stream()
-                .map(vh -> ProductResponse.from(vh.getProduct()))
+        List<Long> ids = viewHistoryRepository.findRecentProductIds(user.getId(), RECENT_LIMIT);
+        if (ids.isEmpty()) return List.of();
+        Map<Long, Product> byId = productRepository.findAllById(ids).stream()
+                .collect(Collectors.toMap(Product::getId, Function.identity()));
+        return ids.stream()
+                .map(byId::get)
+                .filter(Objects::nonNull)
+                .map(ProductResponse::from)
                 .toList();
     }
 
