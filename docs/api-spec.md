@@ -844,7 +844,7 @@ LLM 을 부르지 않으므로 빠르고, 쿼터를 깎지 않는다. 채팅 화
 
 | Method | Path | 설명 |
 |--------|------|------|
-| GET | `/api/wishlist` | 찜 목록 |
+| GET | `/api/wishlist` | 찜 목록 (`?sort=` 정렬) |
 | POST | `/api/wishlist/{productId}` | 찜 추가 |
 | DELETE | `/api/wishlist/{productId}` | 찜 해제 |
 | GET | `/api/wishlist/{productId}/check` | 찜 여부 확인 |
@@ -853,6 +853,17 @@ LLM 을 부르지 않으므로 빠르고, 쿼터를 깎지 않는다. 채팅 화
 | PUT | `/api/cart/{productId}` | 수량 변경 |
 | DELETE | `/api/cart/{productId}` | 항목 삭제 |
 | DELETE | `/api/cart` | 전체 비우기 |
+
+**찜 목록 정렬** — `GET /api/wishlist?sort=PRICE_ASC`
+
+| `sort` | 순서 |
+|---|---|
+| `LATEST` (기본) | 최근에 찜한 순 |
+| `OLDEST` | 오래전에 찜한 순 |
+| `PRICE_ASC` / `PRICE_DESC` | 가격 낮은 순 / 높은 순 |
+| `TRUST_DESC` | 리뷰 신뢰도(`avgRti`) 높은 순 |
+
+가격·신뢰도가 없는(분석 전) 상품은 방향과 관계없이 맨 뒤다. 값이 같으면 최근에 찜한 것이 앞이다. 없는 값은 400. 응답 모양(배열)은 그대로다.
 
 **`CartSummaryResponse`**
 
