@@ -8,8 +8,11 @@ import com.example.fireview.domain.wishlist.dto.WishlistResponse;
 import com.example.fireview.domain.wishlist.service.WishlistCartMoveService;
 import com.example.fireview.global.response.ApiResponse;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -17,6 +20,7 @@ import org.springframework.web.bind.annotation.*;
 
 @Tag(name = "장바구니", description = "장바구니 관리")
 @RestController
+@Validated
 @RequestMapping("/api/cart")
 @RequiredArgsConstructor
 public class CartController {
@@ -42,7 +46,7 @@ public class CartController {
     @ResponseStatus(HttpStatus.CREATED)
     public ApiResponse<CartItemResponse> addToCart(
             @PathVariable Long productId,
-            @RequestParam(defaultValue = "1") int quantity,
+            @RequestParam(defaultValue = "1") @Min(1) @Max(CartService.MAX_QUANTITY) int quantity,
             @AuthenticationPrincipal Jwt jwt) {
         return ApiResponse.success("장바구니에 추가됐습니다.",
                 cartService.addToCart(jwt.getSubject(), productId, quantity));
@@ -55,7 +59,7 @@ public class CartController {
     @PutMapping("/{productId}")
     public ApiResponse<CartItemResponse> updateQuantity(
             @PathVariable Long productId,
-            @RequestParam int quantity,
+            @RequestParam @Min(1) @Max(CartService.MAX_QUANTITY) int quantity,
             @AuthenticationPrincipal Jwt jwt) {
         return ApiResponse.success(
                 cartService.updateQuantity(jwt.getSubject(), productId, quantity));
