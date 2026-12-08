@@ -111,6 +111,15 @@ public class UserController {
                 userSettingService.updateSettings(jwt.getSubject(), request));
     }
 
+    /** PUT /api/users/me/settings/notifications — 알림 한 번에 켜기·끄기. 켤 때 마케팅은 그대로 둔다 */
+    @PutMapping("/me/settings/notifications")
+    public ApiResponse<UserSettingResponse> setAllNotifications(
+            @AuthenticationPrincipal Jwt jwt,
+            @Valid @RequestBody NotificationToggleRequest request) {
+        return ApiResponse.success(request.enabled() ? "알림을 모두 켰습니다." : "알림을 모두 껐습니다.",
+                userSettingService.setAllNotifications(jwt.getSubject(), request.enabled()));
+    }
+
     /** GET /api/users/me/feedback — 내 신고 + 분석 피드백 통합 목록 */
     @GetMapping("/me/feedback")
     public ApiResponse<List<UnifiedFeedbackResponse>> getMyFeedbackHistory(
