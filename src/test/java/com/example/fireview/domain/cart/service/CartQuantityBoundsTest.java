@@ -79,4 +79,35 @@ class CartQuantityBoundsTest {
 
         assertThat(carts.findByUser_IdAndProduct_Id(user.getId(), 10L).orElseThrow().getQuantity()).isEqualTo(3);
     }
+
+    @Test
+    void 한_번에_99개보다_많이_담을_수_없다() {
+        expectInvalid(() -> cartService.addToCart(EMAIL, 10L, 100));
+
+        assertThat(carts.count()).isZero();
+    }
+
+    @Test
+    void 담긴_수량과_합쳐_99개를_넘으면_막고_그대로_둔다() {
+        carts.save(CartItem.builder().user(user).product(product).quantity(98).build());
+
+        expectInvalid(() -> cartService.addToCart(EMAIL, 10L, 5));
+
+        assertThat(carts.findByUser_IdAndProduct_Id(user.getId(), 10L).orElseThrow().getQuantity()).isEqualTo(98);
+    }
+
+    @Test
+    void 합쳐서_딱_99개면_담긴다() {
+        carts.save(CartItem.builder().user(user).product(product).quantity(98).build());
+
+        assertThat(cartService.addToCart(EMAIL, 10L, 1).quantity()).isEqualTo(99);
+    }
+
+    @Test
+    void 수량_변경도_99개를_넘을_수_없다() {
+        carts.save(CartItem.builder().user(user).product(product).quantity(1).build());
+
+        expectInvalid(() -> cartService.updateQuantity(EMAIL, 10L, 100));
+        assertThat(cartService.updateQuantity(EMAIL, 10L, 99).quantity()).isEqualTo(99);
+    }
 }
