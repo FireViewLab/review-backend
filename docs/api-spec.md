@@ -848,11 +848,19 @@ LLM 을 부르지 않으므로 빠르고, 쿼터를 깎지 않는다. 채팅 화
 | POST | `/api/wishlist/{productId}` | 찜 추가 |
 | DELETE | `/api/wishlist/{productId}` | 찜 해제 |
 | GET | `/api/wishlist/{productId}/check` | 찜 여부 확인 |
+| POST | `/api/wishlist/{productId}/to-cart?quantity=1` | 찜 → 장바구니로 옮기기 |
 | GET | `/api/cart` | 장바구니 조회 |
 | POST | `/api/cart/{productId}` | 장바구니 추가 |
 | PUT | `/api/cart/{productId}` | 수량 변경 |
 | DELETE | `/api/cart/{productId}` | 항목 삭제 |
 | DELETE | `/api/cart` | 전체 비우기 |
+| POST | `/api/cart/{productId}/to-wishlist` | 장바구니 → 찜으로 옮기기 |
+
+**찜 ↔ 장바구니 옮기기**
+
+- 담기와 빼기를 한 트랜잭션으로 처리한다. 한쪽만 반영되는 일은 없다.
+- 찜 → 장바구니: 장바구니에 이미 있으면 수량을 더한다. 직접 담기와 같은 담기 이력(`MANUAL`)이 남는다. 찜에 없으면 `404 WISHLIST_NOT_FOUND`, 수량이 1 미만이면 400. 응답은 `CartItemResponse`.
+- 장바구니 → 찜: 이미 찜한 상품이면 찜은 그대로 두고 장바구니에서만 뺀다. 장바구니에 없으면 `404 CART_ITEM_NOT_FOUND`. 응답은 `WishlistResponse`.
 
 **`CartSummaryResponse`**
 
