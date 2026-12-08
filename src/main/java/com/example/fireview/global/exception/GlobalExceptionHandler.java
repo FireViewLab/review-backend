@@ -2,6 +2,7 @@ package com.example.fireview.global.exception;
 
 import com.example.fireview.global.response.ApiResponse;
 import lombok.extern.slf4j.Slf4j;
+import jakarta.validation.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
@@ -38,6 +39,16 @@ public class GlobalExceptionHandler {
                 .collect(Collectors.joining(", "));
         return ResponseEntity.badRequest()
                 .body(ApiResponse.error(message));
+    }
+
+    /**
+     * {@code @Validated} 컨트롤러의 쿼리·경로 파라미터 검증 실패(예: {@code ?quantity=0} 에 {@code @Min(1)}).
+     * 예전에는 처리기가 없어 마지막 Exception 처리기로 떨어져 500 이 나갔다.
+     */
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ResponseEntity<ApiResponse<Void>> handleConstraintViolation(ConstraintViolationException e) {
+        log.debug("파라미터 검증 실패: {}", e.getMessage());
+        return ResponseEntity.badRequest().body(ApiResponse.error(ErrorCode.INVALID_INPUT));
     }
 
     @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
