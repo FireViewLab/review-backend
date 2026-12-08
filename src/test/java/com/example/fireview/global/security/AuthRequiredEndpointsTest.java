@@ -139,6 +139,8 @@ class AuthRequiredEndpointsTest {
                 endpoint("장바구니 수량 변경", () -> put("/api/cart/1").param("quantity", "2")),
                 endpoint("장바구니 삭제", () -> delete("/api/cart/1")),
                 endpoint("장바구니 비우기", () -> delete("/api/cart")),
+                endpoint("장바구니 여러 개 삭제", () -> post("/api/cart/bulk-delete")
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"productIds\":[1]}")),
                 endpoint("장바구니에서 찜으로 옮기기", () -> post("/api/cart/1/to-wishlist")),
                 endpoint("장바구니 예약 확정", () -> post("/api/cart-schedules/1/confirm")),
                 endpoint("장바구니 예약 목록", () -> get("/api/cart-schedules")),
