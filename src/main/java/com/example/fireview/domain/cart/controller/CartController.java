@@ -3,6 +3,8 @@ package com.example.fireview.domain.cart.controller;
 import com.example.fireview.domain.cart.dto.CartItemResponse;
 import com.example.fireview.domain.cart.dto.CartSummaryResponse;
 import com.example.fireview.domain.cart.service.CartService;
+import com.example.fireview.domain.wishlist.dto.WishlistResponse;
+import com.example.fireview.domain.wishlist.service.WishlistCartMoveService;
 import com.example.fireview.global.response.ApiResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -18,6 +20,7 @@ import org.springframework.web.bind.annotation.*;
 public class CartController {
 
     private final CartService cartService;
+    private final WishlistCartMoveService moveService;
 
     /**
      * 장바구니 조회
@@ -77,5 +80,17 @@ public class CartController {
             @AuthenticationPrincipal Jwt jwt) {
         cartService.clearCart(jwt.getSubject());
         return ApiResponse.ok("장바구니를 비웠습니다.");
+    }
+
+    /**
+     * 장바구니 상품을 찜으로 옮긴다("나중에 사기"). 이미 찜했으면 찜은 그대로 두고 장바구니에서만 뺀다
+     * POST /api/cart/{productId}/to-wishlist
+     */
+    @PostMapping("/{productId}/to-wishlist")
+    public ApiResponse<WishlistResponse> moveToWishlist(
+            @PathVariable Long productId,
+            @AuthenticationPrincipal Jwt jwt) {
+        return ApiResponse.success("찜 목록으로 옮겼습니다.",
+                moveService.moveToWishlist(jwt.getSubject(), productId));
     }
 }

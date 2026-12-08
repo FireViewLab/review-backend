@@ -90,6 +90,7 @@ class AuthRequiredEndpointsTest {
     @MockitoBean DataProductTagService dataProductTagService;
     @MockitoBean WishlistService wishlistService;
     @MockitoBean CartService cartService;
+    @MockitoBean com.example.fireview.domain.wishlist.service.WishlistCartMoveService wishlistCartMoveService;
     @MockitoBean com.example.fireview.domain.cartschedule.service.CartScheduleService cartScheduleService;
     @MockitoBean com.example.fireview.domain.repurchase.RepurchaseService repurchaseService;
     @MockitoBean ReportService reportService;
@@ -128,12 +129,14 @@ class AuthRequiredEndpointsTest {
                 endpoint("찜 추가", () -> post("/api/wishlist/1")),
                 endpoint("찜 삭제", () -> delete("/api/wishlist/1")),
                 endpoint("찜 여부", () -> get("/api/wishlist/1/check")),
+                endpoint("찜에서 장바구니로 옮기기", () -> post("/api/wishlist/1/to-cart")),
 
                 endpoint("장바구니 조회", () -> get("/api/cart")),
                 endpoint("장바구니 추가", () -> post("/api/cart/1")),
                 endpoint("장바구니 수량 변경", () -> put("/api/cart/1").param("quantity", "2")),
                 endpoint("장바구니 삭제", () -> delete("/api/cart/1")),
                 endpoint("장바구니 비우기", () -> delete("/api/cart")),
+                endpoint("장바구니에서 찜으로 옮기기", () -> post("/api/cart/1/to-wishlist")),
                 endpoint("장바구니 예약 확정", () -> post("/api/cart-schedules/1/confirm")),
                 endpoint("장바구니 예약 목록", () -> get("/api/cart-schedules")),
                 endpoint("장바구니 예약 취소", () -> delete("/api/cart-schedules/1")),
@@ -327,6 +330,7 @@ class AuthRequiredEndpointsTest {
 
     private void assertNoServiceCalled() {
         verifyNoInteractions(dataProductTagService, wishlistService, cartService, reportService,
+                wishlistCartMoveService,
                 notificationService);
         // getQuotaStatus 등은 setUp 에서 스텁만 했고 호출은 없어야 한다
         verify(chatService, never()).ask(anyString(), any(), any(), any(), anyString());
