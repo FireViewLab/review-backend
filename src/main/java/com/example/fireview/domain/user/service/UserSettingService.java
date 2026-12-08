@@ -47,4 +47,14 @@ public class UserSettingService {
 
         return UserSettingResponse.from(userSettingRepository.save(s));
     }
+
+    /** 알림을 한 번에 켜거나 끈다. 저장된 설정이 없으면 기본값에서 시작한다 */
+    @Transactional
+    public UserSettingResponse setAllNotifications(String email, boolean enabled) {
+        User user = userService.findByEmail(email);
+        UserSetting s = userSettingRepository.findByUser_Id(user.getId())
+                .orElseGet(() -> UserSetting.builder().user(user).build());
+        s.setAllNotifications(enabled);
+        return UserSettingResponse.from(userSettingRepository.save(s));
+    }
 }

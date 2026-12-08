@@ -47,6 +47,20 @@ public class UserSetting {
     @Column(nullable = false)
     private boolean notifyMarketing = false;
 
+    /**
+     * 알림을 한 번에 켜거나 끈다.
+     * 끌 때는 마케팅까지 모두 끈다. 켤 때는 서비스 알림 세 가지만 켜고 마케팅은 그대로 둔다 —
+     * 광고성 알림 수신은 사용자가 따로 골라야 하기 때문이다.
+     */
+    public void setAllNotifications(boolean enabled) {
+        this.notifyRiskyProduct = enabled;
+        this.notifyAnalysisComplete = enabled;
+        this.notifyFeedbackResult = enabled;
+        if (!enabled) {
+            this.notifyMarketing = false;
+        }
+    }
+
     // ── 신뢰 필터 기본값 ──────────────────────────────────────────────────────
 
     /** 최소 RTI 기준 (0~100) — 이 기준 미만 리뷰 숨김 */

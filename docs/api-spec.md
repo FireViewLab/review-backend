@@ -764,6 +764,7 @@ LLM 을 부르지 않으므로 빠르고, 쿼터를 깎지 않는다. 채팅 화
 | GET | `/api/users/me/security` | 보안 상태 |
 | GET | `/api/users/me/settings` | 설정 조회 |
 | PATCH | `/api/users/me/settings` | 설정 수정 |
+| PUT | `/api/users/me/settings/notifications` | 알림 한 번에 켜기·끄기 (`{ "enabled": false }`) |
 | GET | `/api/users/me/feedback` | 통합 피드백 내역 |
 
 **`UserResponse`**
@@ -809,6 +810,12 @@ LLM 을 부르지 않으므로 빠르고, 쿼터를 깎지 않는다. 채팅 화
 ```
 
 상단바 뱃지(찜·장바구니·알림)는 이 응답 하나로 그린다. `cartCount` 는 담긴 상품 종류 수, `cartQuantity` 는 수량 합계다(비어 있으면 둘 다 0).
+
+**알림 한 번에 켜기·끄기** — `PUT /api/users/me/settings/notifications`
+
+- `enabled=false`: 위험 상품·분석 완료·피드백 결과·마케팅 알림을 **모두** 끈다.
+- `enabled=true`: 서비스 알림 세 가지만 켜고 **마케팅은 그대로 둔다.** 광고성 알림 수신은 사용자가 따로 골라야 하기 때문이다.
+- 알림 외 설정(테마·필터 등)은 바뀌지 않는다. 응답은 바뀐 `UserSettingResponse` 전체다. `enabled` 가 없으면 400.
 
 **`UserSettingResponse`** / **`UserSettingUpdateRequest`** (14개 필드, PATCH는 `null` 무시)
 
