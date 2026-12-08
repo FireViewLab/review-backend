@@ -5,6 +5,7 @@ import com.example.fireview.domain.product.service.ProductService;
 import com.example.fireview.domain.user.entity.User;
 import com.example.fireview.domain.user.service.UserService;
 import com.example.fireview.domain.wishlist.dto.WishlistResponse;
+import com.example.fireview.domain.wishlist.dto.WishlistSort;
 import com.example.fireview.domain.wishlist.entity.Wishlist;
 import com.example.fireview.domain.wishlist.repository.WishlistRepository;
 import com.example.fireview.global.exception.CustomException;
@@ -24,13 +25,19 @@ public class WishlistService {
     private final UserService userService;
     private final ProductService productService;
 
-    /** 찜 목록 조회 */
+    /** 찜 목록 조회 (최근에 찜한 순) */
     public List<WishlistResponse> getWishlist(String userEmail) {
+        return getWishlist(userEmail, WishlistSort.LATEST);
+    }
+
+    /** 찜 목록 조회. sort 가 null 이면 최근에 찜한 순 */
+    public List<WishlistResponse> getWishlist(String userEmail, WishlistSort sort) {
         User user = userService.findByEmail(userEmail);
-        return wishlistRepository.findByUser_IdOrderByCreatedAtDesc(user.getId())
+        List<WishlistResponse> items = wishlistRepository.findByUser_IdOrderByCreatedAtDesc(user.getId())
                 .stream()
                 .map(WishlistResponse::from)
                 .toList();
+        return (sort == null ? WishlistSort.LATEST : sort).sort(items);
     }
 
     /** 찜 추가 */
