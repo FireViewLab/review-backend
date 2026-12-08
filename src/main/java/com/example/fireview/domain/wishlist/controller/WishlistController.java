@@ -2,9 +2,11 @@ package com.example.fireview.domain.wishlist.controller;
 
 import com.example.fireview.domain.cart.dto.CartItemResponse;
 import com.example.fireview.domain.wishlist.dto.WishlistResponse;
+import com.example.fireview.domain.wishlist.dto.request.WishlistBulkDeleteRequest;
 import com.example.fireview.domain.wishlist.service.WishlistCartMoveService;
 import com.example.fireview.domain.wishlist.service.WishlistService;
 import com.example.fireview.global.response.ApiResponse;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -57,6 +59,28 @@ public class WishlistController {
             @AuthenticationPrincipal Jwt jwt) {
         wishlistService.removeWishlist(jwt.getSubject(), productId);
         return ApiResponse.ok("찜 목록에서 삭제됐습니다.");
+    }
+
+    /**
+     * 찜 여러 개 삭제. DELETE 에 본문을 싣지 않으려고 POST 로 받는다.
+     * 찜에 없는 번호는 무시하고, 실제로 지운 수를 data 로 준다
+     * POST /api/wishlist/bulk-delete
+     */
+    @PostMapping("/bulk-delete")
+    public ApiResponse<Integer> removeWishlists(
+            @Valid @RequestBody WishlistBulkDeleteRequest request,
+            @AuthenticationPrincipal Jwt jwt) {
+        return ApiResponse.success("선택한 상품을 찜 목록에서 삭제했습니다.",
+                wishlistService.removeWishlists(jwt.getSubject(), request.productIds()));
+    }
+
+    /**
+     * 찜 전체 비우기. 지운 수를 data 로 준다
+     * DELETE /api/wishlist
+     */
+    @DeleteMapping
+    public ApiResponse<Integer> clearWishlist(@AuthenticationPrincipal Jwt jwt) {
+        return ApiResponse.success("찜 목록을 비웠습니다.", wishlistService.clearWishlist(jwt.getSubject()));
     }
 
     /**
