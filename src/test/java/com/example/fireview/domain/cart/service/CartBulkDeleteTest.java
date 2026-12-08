@@ -27,7 +27,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.BDDMockito.given;
 
 /** 장바구니 여러 개 삭제는 남은 장바구니(합계 포함)를 돌려준다 */
-@DataJpaTest
+@DataJpaTest(properties = "spring.jpa.properties.hibernate.generate_statistics=true")
 @ActiveProfiles("test")
 @Import({CartService.class, CartBulkDeleteTest.SystemClock.class})
 class CartBulkDeleteTest {
@@ -46,6 +46,7 @@ class CartBulkDeleteTest {
     @Autowired CartRepository carts;
     @Autowired UserRepository users;
     @Autowired ProductRepository products;
+    @Autowired jakarta.persistence.EntityManagerFactory emf;
     @MockitoBean UserService userService;
     @MockitoBean ProductService productService;
 
@@ -66,5 +67,17 @@ class CartBulkDeleteTest {
 
         assertThat(left.items()).extracting(i -> i.productId()).containsExactly(2L);
         assertThat(left.subtotal()).isEqualTo(20000L);
+    }
+
+    @Test
+    void 전체_비우기는_삭제_문장_하나로_내_장바구니를_비운다() {
+        var stats = emf.unwrap(org.hibernate.SessionFactory.class).getStatistics();
+        stats.clear();
+
+        cartService.clearCart(EMAIL);
+
+        assertThat(carts.count()).isZero();
+        // 예전에는 파생 삭제(deleteAllByUser_Id)라 행을 읽고 한 건씩 DELETE 를 보냈다
+        assertThat(stats.getEntityDeleteCount()).isZero();
     }
 }
