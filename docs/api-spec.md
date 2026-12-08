@@ -848,11 +848,19 @@ LLM 을 부르지 않으므로 빠르고, 쿼터를 깎지 않는다. 채팅 화
 | POST | `/api/wishlist/{productId}` | 찜 추가 |
 | DELETE | `/api/wishlist/{productId}` | 찜 해제 |
 | GET | `/api/wishlist/{productId}/check` | 찜 여부 확인 |
+| POST | `/api/wishlist/bulk-delete` | 찜 여러 개 삭제 (`{ "productIds": [3, 5] }`) |
+| DELETE | `/api/wishlist` | 찜 전체 비우기 |
 | GET | `/api/cart` | 장바구니 조회 |
 | POST | `/api/cart/{productId}` | 장바구니 추가 |
 | PUT | `/api/cart/{productId}` | 수량 변경 |
 | DELETE | `/api/cart/{productId}` | 항목 삭제 |
 | DELETE | `/api/cart` | 전체 비우기 |
+
+**찜 여러 개 삭제·비우기**
+
+- 여러 개 삭제는 본문을 싣기 위해 DELETE 가 아니라 POST 다. `productIds` 는 1~100개이고 null 이 섞이면 400 이다.
+- 찜에 없는 번호는 무시한다. 단건 삭제(`DELETE /api/wishlist/{productId}`)는 없으면 404 지만, 여러 개 삭제는 일부가 이미 빠졌다고 전체를 실패시키지 않는다.
+- 두 API 모두 실제로 지운 개수를 `data` 로 준다.
 
 **`CartSummaryResponse`**
 
