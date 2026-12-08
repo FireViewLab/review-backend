@@ -216,6 +216,22 @@ public class ChatService {
         deleteSessions(List.of(sessionId));
     }
 
+    /**
+     * 대화 제목을 바꾼다. 남의 대화면 403, 없으면 404 — 조회·삭제와 같은 기준이다.
+     * 목록 정렬이 흔들리지 않도록 마지막 대화 시각은 건드리지 않는다.
+     */
+    @Transactional
+    public ChatSession renameSession(String userEmail, Long sessionId, String title) {
+        User user = userService.findByEmail(userEmail);
+        ChatSession session = sessionRepository.findById(sessionId)
+                .orElseThrow(() -> new CustomException(ErrorCode.CHAT_SESSION_NOT_FOUND));
+        if (!session.isOwnedBy(user)) {
+            throw new CustomException(ErrorCode.CHAT_SESSION_FORBIDDEN);
+        }
+        session.rename(title);
+        return session;
+    }
+
     /** 내 대화를 모두 지운다(#275). 지운 대화 수를 돌려준다. 없으면 0 */
     @Transactional
     public int deleteAllSessions(String userEmail) {
