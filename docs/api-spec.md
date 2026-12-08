@@ -956,6 +956,8 @@ LLM 을 부르지 않으므로 빠르고, 쿼터를 깎지 않는다. 채팅 화
 | GET | `/api/notifications/me/unread-count` | 안 읽은 알림 수 |
 | PATCH | `/api/notifications/{notificationId}/read` | 단건 읽음 |
 | PATCH | `/api/notifications/me/read-all` | 전체 읽음 |
+| DELETE | `/api/notifications/{notificationId}` | 단건 삭제 |
+| DELETE | `/api/notifications/me/read` | 읽은 알림 일괄 삭제 |
 
 **`NotificationResponse`**
 
@@ -979,6 +981,11 @@ LLM 을 부르지 않으므로 빠르고, 쿼터를 깎지 않는다. 채팅 화
 | `SYSTEM` | 시스템 공지 |
 
 > 알림 발송은 `UserSetting` 의 대응 항목이 꺼져 있으면 생성되지 않는다.
+
+**삭제**
+
+- 단건 삭제는 내 알림만 지운다. 남의 알림이나 없는 알림은 `NOTIFICATION_NOT_FOUND`(404)로 답해 존재 여부를 드러내지 않는다.
+- 읽은 알림 일괄 삭제는 `isRead=true` 인 내 알림만 지우고 안 읽은 알림은 남긴다. 응답 `message` 에 지운 개수가 들어간다(예: `"읽은 알림 3개를 삭제했습니다."`). 지울 게 없어도 200 이다.
 
 ---
 
