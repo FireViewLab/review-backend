@@ -1,6 +1,7 @@
 package com.example.fireview.domain.user.service;
 
 import com.example.fireview.domain.auth.service.RefreshTokenService;
+import com.example.fireview.domain.cart.repository.CartRepository;
 import com.example.fireview.domain.notification.repository.NotificationRepository;
 import com.example.fireview.domain.report.repository.ReportRepository;
 import com.example.fireview.domain.review.repository.ReviewFeedbackRepository;
@@ -31,6 +32,7 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final WishlistRepository wishlistRepository;
+    private final CartRepository cartRepository;
     private final ReviewFeedbackRepository feedbackRepository;
     private final ReportRepository reportRepository;
     private final NotificationRepository notificationRepository;
@@ -80,7 +82,10 @@ public class UserService {
         long feedbackCount   = feedbackRepository.countByUser_Id(user.getId());
         long reportCount     = reportRepository.countByReporter_Id(user.getId());
         long unreadCount     = notificationRepository.countByReceiver_IdAndIsReadFalse(user.getId());
-        return new UserStatsResponse(wishlistCount, feedbackCount, reportCount, unreadCount);
+        long cartCount       = cartRepository.countByUser_Id(user.getId());
+        long cartQuantity    = cartRepository.sumQuantityByUserId(user.getId());
+        return new UserStatsResponse(wishlistCount, feedbackCount, reportCount, unreadCount,
+                cartCount, cartQuantity);
     }
 
     // ── 수정 ─────────────────────────────────────────────────────────────────
