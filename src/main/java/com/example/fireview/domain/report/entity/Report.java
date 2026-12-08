@@ -101,6 +101,11 @@ public class Report {
         updatedAt = LocalDateTime.now();
     }
 
+    /** 신고자가 직접 취소할 수 있는지. 관리자가 검토를 시작하기 전(접수)까지만 된다 */
+    public boolean isCancelable() {
+        return status == ReportStatus.PENDING;
+    }
+
     /** Data 서버 리뷰에 대한 신고인지 */
     public boolean isExternalReview() {
         return review == null;

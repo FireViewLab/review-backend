@@ -35,6 +35,7 @@ public enum ErrorCode {
     REPORT_NOT_FOUND(HttpStatus.NOT_FOUND, "신고 내역을 찾을 수 없습니다."),
     REPORT_ALREADY_EXISTS(HttpStatus.CONFLICT, "이미 신고한 리뷰입니다."),
     REPORT_FORBIDDEN(HttpStatus.FORBIDDEN, "본인의 신고만 조회할 수 있습니다."),
+    REPORT_NOT_CANCELABLE(HttpStatus.CONFLICT, "검토가 시작된 신고는 취소할 수 없습니다."),
 
     // Wishlist
     WISHLIST_ALREADY_EXISTS(HttpStatus.CONFLICT, "이미 찜한 상품입니다."),

@@ -88,4 +88,16 @@ public class ReportController {
         ReportResponse response = reportService.getMyReport(reportId, jwt.getSubject());
         return ApiResponse.success(response);
     }
+
+    /**
+     * 내 신고 취소. 접수 상태에서만 되고, 검토가 시작됐으면 409
+     * DELETE /api/reports/me/{reportId}
+     */
+    @DeleteMapping("/me/{reportId}")
+    public ApiResponse<Void> cancelMyReport(
+            @PathVariable Long reportId,
+            @AuthenticationPrincipal Jwt jwt) {
+        reportService.cancelMyReport(reportId, jwt.getSubject());
+        return ApiResponse.ok("신고를 취소했습니다.");
+    }
 }

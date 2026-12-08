@@ -89,6 +89,22 @@ public class ReportService {
                 .orElseThrow(() -> new CustomException(ErrorCode.REPORT_NOT_FOUND));
     }
 
+    /**
+     * 내 신고 취소. 관리자가 검토를 시작하기 전(접수)까지만 된다.
+     * 행을 지우므로 취소한 뒤 같은 리뷰를 다시 신고할 수 있다.
+     * 남의 신고는 없는 신고와 같게 404 로 답한다.
+     */
+    @Transactional
+    public void cancelMyReport(Long reportId, String userEmail) {
+        User user = userService.findByEmail(userEmail);
+        Report report = reportRepository.findByIdAndReporter_Id(reportId, user.getId())
+                .orElseThrow(() -> new CustomException(ErrorCode.REPORT_NOT_FOUND));
+        if (!report.isCancelable()) {
+            throw new CustomException(ErrorCode.REPORT_NOT_CANCELABLE);
+        }
+        reportRepository.delete(report);
+    }
+
     // ── 관리자 ───────────────────────────────────────────────────────────────
 
     /**
