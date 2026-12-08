@@ -121,10 +121,10 @@ public class CartService {
         return getCart(userEmail);
     }
 
-    /** 장바구니 전체 비우기 */
+    /** 장바구니 전체 비우기. 행을 읽어 한 건씩 지우지 않고 삭제 문장 하나로 비운다 */
     @Transactional
     public void clearCart(String userEmail) {
         User user = userService.findByEmail(userEmail);
-        cartRepository.deleteAllByUser_Id(user.getId());
+        cartRepository.deleteAllOfUser(user.getId());
     }
 }

@@ -20,8 +20,6 @@ public interface CartRepository extends JpaRepository<CartItem, Long> {
 
     void deleteByUser_IdAndProduct_Id(Long userId, Long productId);
 
-    void deleteAllByUser_Id(Long userId);
-
     @Query("SELECT SUM(c.product.price * c.quantity) FROM CartItem c WHERE c.user.id = :userId")
     Long sumTotalByUserId(Long userId);
 
@@ -30,7 +28,7 @@ public interface CartRepository extends JpaRepository<CartItem, Long> {
     @Query("DELETE FROM CartItem x WHERE x.user.id = :userId AND x.product.id IN :productIds")
     int deleteOfUserAndProducts(@Param("userId") Long userId, @Param("productIds") Collection<Long> productIds);
 
-    /** 회원 탈퇴(UserDataPurger). 행마다 DELETE 를 보내지 않고 한 문장으로 지운다 */
+    /** 장바구니 비우기와 회원 탈퇴(UserDataPurger). 행마다 DELETE 를 보내지 않고 한 문장으로 지운다 */
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("DELETE FROM CartItem x WHERE x.user.id = :userId")
     int deleteAllOfUser(@Param("userId") Long userId);
