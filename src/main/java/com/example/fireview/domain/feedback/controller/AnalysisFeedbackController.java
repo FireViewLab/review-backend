@@ -80,4 +80,13 @@ public class AnalysisFeedbackController {
         return ApiResponse.success(
                 analysisFeedbackService.getMyFeedback(feedbackId, jwt.getSubject()));
     }
+
+    /** DELETE /api/analysis-feedbacks/me/{feedbackId} — 내 분석 피드백 취소. 접수 상태에서만 되고 그 뒤엔 409 */
+    @DeleteMapping("/me/{feedbackId}")
+    public ApiResponse<Void> cancelMyFeedback(
+            @PathVariable Long feedbackId,
+            @AuthenticationPrincipal Jwt jwt) {
+        analysisFeedbackService.cancelMyFeedback(feedbackId, jwt.getSubject());
+        return ApiResponse.ok("분석 피드백을 취소했습니다.");
+    }
 }
