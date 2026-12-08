@@ -14,7 +14,7 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.web.bind.annotation.*;
 
-@Tag(name = "알림", description = "알림 조회 및 읽음 처리")
+@Tag(name = "알림", description = "알림 조회, 읽음 처리, 삭제")
 @RestController
 @RequestMapping("/api/notifications")
 @RequiredArgsConstructor
@@ -67,5 +67,28 @@ public class NotificationController {
             @AuthenticationPrincipal Jwt jwt) {
         notificationService.markAllAsRead(jwt.getSubject());
         return ApiResponse.ok("모든 알림을 읽음 처리했습니다.");
+    }
+
+    /**
+     * 단건 삭제
+     * DELETE /api/notifications/{notificationId}
+     */
+    @DeleteMapping("/{notificationId}")
+    public ApiResponse<Void> deleteNotification(
+            @PathVariable Long notificationId,
+            @AuthenticationPrincipal Jwt jwt) {
+        notificationService.deleteNotification(notificationId, jwt.getSubject());
+        return ApiResponse.ok("알림을 삭제했습니다.");
+    }
+
+    /**
+     * 읽은 알림 일괄 삭제. 안 읽은 알림은 남긴다
+     * DELETE /api/notifications/me/read
+     */
+    @DeleteMapping("/me/read")
+    public ApiResponse<Void> deleteReadNotifications(
+            @AuthenticationPrincipal Jwt jwt) {
+        int deleted = notificationService.deleteReadNotifications(jwt.getSubject());
+        return ApiResponse.ok("읽은 알림 " + deleted + "개를 삭제했습니다.");
     }
 }
