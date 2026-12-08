@@ -47,6 +47,8 @@ public class CartService {
     /** 장바구니 상품 추가 */
     @Transactional
     public CartItemResponse addToCart(String userEmail, Long productId, int quantity) {
+        // 예전에는 검사가 없어 quantity=-5 로 담으면 담긴 수량이 줄거나 음수가 됐다
+        if (quantity < 1) throw new CustomException(ErrorCode.INVALID_INPUT);
         User user = userService.findByEmail(userEmail);
         Product product = productService.findById(productId);
         return add(user, product, quantity, CartEvent.MANUAL);
