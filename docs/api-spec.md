@@ -147,6 +147,7 @@ Spring Data `Page` 를 그대로 직렬화한다. 요청은 쿼리 파라미터.
 | `REPORT_FORBIDDEN` | 403 | 본인 신고만 조회 가능 |
 | `REPORT_NOT_CANCELABLE` | 409 | 검토가 시작된 신고는 취소 불가 |
 | `FEEDBACK_NOT_CANCELABLE` | 409 | 검토가 시작된 분석 피드백은 취소 불가 |
+| `SEARCH_HISTORY_NOT_FOUND` | 404 | 검색 기록 없음 |
 | `WISHLIST_ALREADY_EXISTS` | 409 | 이미 찜한 상품 |
 | `WISHLIST_NOT_FOUND` | 404 | 찜 목록에 없음 |
 | `CART_ITEM_NOT_FOUND` | 404 | 장바구니에 없음 |
@@ -256,9 +257,27 @@ https://re-view.kr/oauth2/callback?error=server_error
 | GET | `/api/search?keyword=` | 네이버 쇼핑 통합 검색 |
 | GET | `/api/dashboard` | 대시보드 (추천/최근/위험 상품 + 인기 키워드) |
 | GET | `/api/dashboard/keywords` | 인기 검색어 |
+| GET | `/api/search-history` | 내 최근 검색어 (최신순 10개) — **인증 필요** |
+| DELETE | `/api/search-history/{id}` | 최근 검색어 한 줄 삭제 — **인증 필요** |
+| DELETE | `/api/search-history` | 최근 검색어 전체 비우기 — **인증 필요** |
 | DELETE | `/api/dashboard/recent-views/{productId}` | 최근 본 상품에서 한 상품 삭제 — **인증 필요** |
 | DELETE | `/api/dashboard/recent-views` | 최근 본 상품 전체 비우기 — **인증 필요** |
 | GET | `/api/landing/stats` | 랜딩 통계 |
+
+### 최근 검색어
+
+로그인한 채로 `GET /api/products?keyword=` 나 `GET /api/search?keyword=` 를 부르면 서버가 그 검색어를 내 최근 검색어에 남긴다. 따로 저장 API 는 없다.
+
+- 앞뒤 공백을 지우고 안쪽 연속 공백은 하나로 줄여 저장한다(최대 100자). 빈 검색어는 남기지 않는다.
+- 같은 검색어를 다시 검색하면 새 줄을 만들지 않고 맨 위로 올린다.
+- 사용자당 최근 20개만 남기고, 화면용 조회는 10개를 준다. 하나를 지우면 11번째가 올라온다.
+- 기록은 부가 기능이라 실패해도 검색 결과는 그대로 200 이다. 인기 검색어(`/api/dashboard/keywords`) 집계와는 별개다.
+
+```json
+[ { "id": 3, "keyword": "겨울 니트", "searchedAt": "2026-12-08T09:00:00" } ]
+```
+
+남의 기록이나 없는 기록을 지우면 `404 SEARCH_HISTORY_NOT_FOUND`. 전체 비우기는 지운 수를 `data` 로 준다. 회원 탈퇴 시 함께 지워진다.
 
 ### 최근 본 상품 삭제
 
