@@ -85,6 +85,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/v2/products/**").authenticated()
                         // Data 서버 기반 상품 조회(v2). 기존 /api/products 와 같은 공개 범위
                         .requestMatchers("/api/v2/products/**").permitAll()
+                        // 최근 본 상품은 내 조회 기록이다. 대시보드 permitAll 보다 먼저 막는다
+                        .requestMatchers("/api/dashboard/recent-views/**").authenticated()
                         .requestMatchers("/api/dashboard/**").permitAll()
                         .requestMatchers("/api/search/**").permitAll()
                         .requestMatchers("/api/keywords/**").permitAll()
