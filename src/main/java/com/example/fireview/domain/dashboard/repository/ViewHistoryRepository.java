@@ -12,6 +12,11 @@ public interface ViewHistoryRepository extends JpaRepository<ViewHistory, Long> 
     List<ViewHistory> findTop10ByUser_IdOrderByViewedAtDesc(Long userId);
     boolean existsByUser_IdAndProduct_Id(Long userId, Long productId);
 
+    /** 최근 본 상품에서 한 상품을 뺀다. 같은 상품을 여러 번 봤으면 그 기록을 모두 지운다 */
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("DELETE FROM ViewHistory x WHERE x.user.id = :userId AND x.product.id = :productId")
+    int deleteOfUserAndProduct(@Param("userId") Long userId, @Param("productId") Long productId);
+
     /** 회원 탈퇴(UserDataPurger). 행마다 DELETE 를 보내지 않고 한 문장으로 지운다 */
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("DELETE FROM ViewHistory x WHERE x.user.id = :userId")

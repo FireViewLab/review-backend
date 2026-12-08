@@ -254,7 +254,13 @@ https://re-view.kr/oauth2/callback?error=server_error
 | GET | `/api/search?keyword=` | 네이버 쇼핑 통합 검색 |
 | GET | `/api/dashboard` | 대시보드 (추천/최근/위험 상품 + 인기 키워드) |
 | GET | `/api/dashboard/keywords` | 인기 검색어 |
+| DELETE | `/api/dashboard/recent-views/{productId}` | 최근 본 상품에서 한 상품 삭제 — **인증 필요** |
+| DELETE | `/api/dashboard/recent-views` | 최근 본 상품 전체 비우기 — **인증 필요** |
 | GET | `/api/landing/stats` | 랜딩 통계 |
+
+### 최근 본 상품 삭제
+
+대시보드의 `recentProducts` 는 상품을 열 때마다 쌓이는 조회 기록이다. 한 상품을 지우면 그 상품을 여러 번 본 기록이 모두 지워진다. 본 적 없는 상품을 지워도 200 이다. 대시보드 조회는 공개지만 삭제는 내 기록이라 토큰이 없으면 401 이다.
 
 ### `/api/products` 는 Data 서버 상품을 내려준다
 

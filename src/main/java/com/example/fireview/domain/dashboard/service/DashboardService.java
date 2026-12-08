@@ -79,6 +79,20 @@ public class DashboardService {
         viewHistoryRepository.save(history);
     }
 
+    /** 최근 본 상품에서 한 상품을 뺀다. 지운 조회 기록 수를 돌려준다. 본 적 없으면 0 */
+    @Transactional
+    public int removeRecentView(String userEmail, Long productId) {
+        User user = userService.findByEmail(userEmail);
+        return viewHistoryRepository.deleteOfUserAndProduct(user.getId(), productId);
+    }
+
+    /** 최근 본 상품을 모두 비운다. 지운 조회 기록 수를 돌려준다 */
+    @Transactional
+    public int clearRecentViews(String userEmail) {
+        User user = userService.findByEmail(userEmail);
+        return viewHistoryRepository.deleteAllOfUser(user.getId());
+    }
+
     /** 사용자 검색 한 번을 인기 검색어 집계에 더한다. 홈 자동 검색 같은 내부 호출은 부르지 않는다 */
     public void recordKeywordSearch(String keyword) {
         searchKeywordCounter.record(keyword);
