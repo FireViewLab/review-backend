@@ -329,5 +329,6 @@ class AuthRequiredEndpointsTest {
         verify(chatService, never()).getQuotaStatus(anyString());
         verify(chatService, never()).getMySessions(anyString(), any());
         verify(chatService, never()).getMessages(anyString(), anyLong());
+        verify(chatService, never()).renameSession(anyString(), anyLong(), anyString());
     }
 }
