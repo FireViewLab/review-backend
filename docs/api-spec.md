@@ -411,12 +411,14 @@ Data 서버가 `(platform, productId)` 로 상품을 가리키므로 프론트�
 | 값 | `product` | 화면 |
 |---|---|---|
 | `FRESH` | 있음 | 그대로 표시 |
-| `STALE` | 있음 | 그대로 표시 (+ "갱신 중" 정도) |
+| `STALE` | 있음 | 그대로 표시. `job` 이 `pending`/`running` 일 때만 갱신 대기 표시 |
 | `QUEUED` | **null** | 로딩 화면. `job.id` 로 완료를 기다린다 |
 | `UNAVAILABLE` | **null** | 오류 안내. 상품이 없는 게 아니라 **못 가져온** 것 |
 
 - **처음 보는 상품은 반드시 `QUEUED` 를 한 번 거친다.** Data 서버가 그때 수집을 시작한다. 로딩 화면 없이 바로 열면 빈 화면이 된다.
 - `STALE` 은 실패가 아니다. 쓸 수 있는 데이터가 들어 있고, 최신을 기다리면 화면이 크롤링 속도에 묶인다.
+- `STALE` 만으로 갱신 대기 표시나 폴링을 시작하지 않는다. 수집 정지 중에는 `job` 이 null 일 수 있다. `job.status` 가 `pending`/`running` 일 때만 대기하고 `failed` 면 `lastError` 를 안내한다. `pending` 은 워커 실행을 보장하지 않는다.
+- 신선도는 Data 서버가 상품·리뷰 수집 시각을 각각 판단한다(기본 상품 24h / 리뷰 6h). 상품의 `lastCollectedAt` 이 최근이어도 리뷰가 낡았으면 `STALE` 일 수 있다.
 
 ```json
 {
