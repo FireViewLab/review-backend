@@ -20,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
@@ -107,6 +108,17 @@ public class CartService {
             throw new CustomException(ErrorCode.CART_ITEM_NOT_FOUND);
         }
         cartRepository.deleteByUser_IdAndProduct_Id(user.getId(), productId);
+    }
+
+    /**
+     * 고른 상품들을 장바구니에서 뺀다. 장바구니에 없는 번호는 무시한다.
+     * 화면이 합계를 다시 그릴 수 있게 남은 장바구니를 돌려준다.
+     */
+    @Transactional
+    public CartSummaryResponse removeFromCart(String userEmail, List<Long> productIds) {
+        User user = userService.findByEmail(userEmail);
+        cartRepository.deleteOfUserAndProducts(user.getId(), Set.copyOf(productIds));
+        return getCart(userEmail);
     }
 
     /** 장바구니 전체 비우기 */
