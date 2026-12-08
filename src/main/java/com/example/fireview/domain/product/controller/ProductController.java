@@ -9,6 +9,7 @@ import com.example.fireview.domain.product.service.ProductService;
 import com.example.fireview.domain.review.dto.ReviewResponse;
 import com.example.fireview.domain.review.service.ReviewService;
 import com.example.fireview.domain.search.service.NaverSearchService;
+import com.example.fireview.domain.searchhistory.service.SearchHistoryRecorder;
 import com.example.fireview.global.exception.CustomException;
 import com.example.fireview.global.exception.ErrorCode;
 import com.example.fireview.global.response.ApiResponse;
@@ -32,10 +33,12 @@ public class ProductController {
     private final NaverSearchService naverSearchService;
     private final NaverProductCache naverProductCache;
     private final DataProductCatalogService dataProductCatalogService;
+    private final SearchHistoryRecorder searchHistoryRecorder;
 
     @GetMapping
     public ApiResponse<List<ProductResponse>> getProducts(
-            @RequestParam(required = false) String keyword) {
+            @RequestParam(required = false) String keyword,
+            @AuthenticationPrincipal Jwt jwt) {
         if (keyword != null && !keyword.isBlank()) {
             // Data 서버가 설정돼 있으면 실제 쇼핑몰 상품을 검색한다. 응답 모양은 같다.
             // 결과가 비어도 더미로 채우지 않는다 — 진짜 검색 결과에 가짜를 섞지 않는다.
@@ -46,6 +49,7 @@ public class ProductController {
             // 인기 검색어는 여기서 센다. 검색 서비스 안에서 세면 홈 자동 검색(HomeCatalogRefresher)의
             // 고정 키워드가 순위 1위를 차지한다(#247)
             dashboardService.recordKeywordSearch(keyword);
+            searchHistoryRecorder.recordIfLoggedIn(jwt, keyword);
             return ApiResponse.success(found);
         }
         return ApiResponse.success(productService.getAllProducts());

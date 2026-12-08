@@ -6,6 +6,7 @@ import com.example.fireview.domain.product.cache.NaverProductCache;
 import com.example.fireview.domain.product.service.ProductService;
 import com.example.fireview.domain.review.service.ReviewService;
 import com.example.fireview.domain.search.service.NaverSearchService;
+import com.example.fireview.domain.searchhistory.service.SearchHistoryRecorder;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.web.servlet.MockMvc;
@@ -30,13 +31,19 @@ class ProductSearchKeywordRecordTest {
     private final DashboardService dashboardService = mock(DashboardService.class);
     private final DataProductCatalogService catalogService = mock(DataProductCatalogService.class);
     private final ProductService productService = mock(ProductService.class);
+    private final SearchHistoryRecorder searchHistoryRecorder = mock(SearchHistoryRecorder.class);
     private MockMvc mvc;
 
     @BeforeEach
     void setUp() {
         ProductController controller = new ProductController(productService, mock(ReviewService.class),
-                dashboardService, mock(NaverSearchService.class), mock(NaverProductCache.class), catalogService);
-        mvc = MockMvcBuilders.standaloneSetup(controller).build();
+                dashboardService, mock(NaverSearchService.class), mock(NaverProductCache.class), catalogService,
+                searchHistoryRecorder);
+        // 실제 앱처럼 @AuthenticationPrincipal 을 풀어야 토큰 없는 요청에서 null 이 들어온다
+        mvc = MockMvcBuilders.standaloneSetup(controller)
+                .setCustomArgumentResolvers(
+                        new org.springframework.security.web.method.annotation.AuthenticationPrincipalArgumentResolver())
+                .build();
     }
 
     @Test
@@ -47,6 +54,8 @@ class ProductSearchKeywordRecordTest {
         mvc.perform(get("/api/products").param("keyword", "나이키")).andExpect(status().isOk());
 
         verify(dashboardService).recordKeywordSearch("나이키");
+        // 토큰이 없으면 null 을 넘기고, 기록 창구가 아무것도 하지 않는다
+        verify(searchHistoryRecorder).recordIfLoggedIn(null, "나이키");
     }
 
     @Test
@@ -56,5 +65,6 @@ class ProductSearchKeywordRecordTest {
         mvc.perform(get("/api/products")).andExpect(status().isOk());
 
         verify(dashboardService, never()).recordKeywordSearch(anyString());
+        verify(searchHistoryRecorder, never()).recordIfLoggedIn(org.mockito.ArgumentMatchers.any(), anyString());
     }
 }

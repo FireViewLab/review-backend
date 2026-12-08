@@ -6,6 +6,7 @@ import com.example.fireview.domain.chat.entity.ChatMessage;
 import com.example.fireview.domain.chat.entity.ChatRole;
 import com.example.fireview.domain.chat.entity.ChatSession;
 import com.example.fireview.domain.dashboard.entity.ViewHistory;
+import com.example.fireview.domain.searchhistory.entity.SearchHistory;
 import com.example.fireview.domain.feedback.entity.AnalysisFeedback;
 import com.example.fireview.domain.feedback.entity.AnalysisFeedbackType;
 import com.example.fireview.domain.notification.entity.Notification;
@@ -72,6 +73,7 @@ class UserDeleteWithAllRecordsTest {
                 .status(com.example.fireview.domain.cartschedule.entity.CartSchedule.CANCELLED)
                 .createdAt(LocalDateTime.now()).build());
         em.persist(ViewHistory.builder().user(user).product(product).viewedAt(LocalDateTime.now()).build());
+        em.persist(SearchHistory.builder().user(user).keyword("검색 " + suffix).searchedAt(LocalDateTime.now()).build());
         em.persist(Notification.builder().receiver(user).type(NotificationType.REPORT_RECEIVED)
                 .title("알림").message("내용").build());
         em.persist(UserSetting.builder().user(user).build());

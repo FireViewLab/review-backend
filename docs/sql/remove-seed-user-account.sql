@@ -50,6 +50,7 @@ BEGIN
     DELETE FROM reports WHERE reporter_id = seed_user_id;
     DELETE FROM review_feedbacks WHERE user_id = seed_user_id;
     DELETE FROM view_histories WHERE user_id = seed_user_id;
+    DELETE FROM search_histories WHERE user_id = seed_user_id;
     DELETE FROM user_interest_categories WHERE user_id = seed_user_id;
     DELETE FROM users WHERE id = seed_user_id;
 END;
