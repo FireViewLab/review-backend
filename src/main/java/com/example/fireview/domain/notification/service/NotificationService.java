@@ -34,14 +34,6 @@ public class NotificationService {
 
     // ── 조회 ─────────────────────────────────────────────────────────────────
 
-    /** 내 알림 목록 (페이징) */
-    public Page<NotificationResponse> getMyNotifications(String userEmail, Pageable pageable) {
-        User user = userService.findByEmail(userEmail);
-        return notificationRepository
-                .findByReceiver_IdOrderByCreatedAtDesc(user.getId(), pageable)
-                .map(NotificationResponse::from);
-    }
-
     /**
      * 내 알림 목록을 분류·안 읽음으로 거른다(페이징).
      *

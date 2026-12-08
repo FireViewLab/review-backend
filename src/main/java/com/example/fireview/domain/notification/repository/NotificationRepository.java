@@ -13,9 +13,6 @@ import java.util.Collection;
 
 public interface NotificationRepository extends JpaRepository<Notification, Long> {
 
-    /** 내 알림 목록 (최신순, 페이징) */
-    Page<Notification> findByReceiver_IdOrderByCreatedAtDesc(Long receiverId, Pageable pageable);
-
     /**
      * 내 알림 중 고른 유형만, 원하면 안 읽은 것만 (최신순, 페이징).
      * 분류를 고르지 않으면 유형 전체를 넘긴다. 컬렉션 파라미터에 IS NULL 을 쓰지 않기 위해서다.
