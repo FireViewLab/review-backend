@@ -93,6 +93,7 @@ class AuthRequiredEndpointsTest {
     @MockitoBean com.example.fireview.domain.repurchase.RepurchaseService repurchaseService;
     @MockitoBean ReportService reportService;
     @MockitoBean ChatService chatService;
+    @MockitoBean com.example.fireview.domain.notification.service.NotificationService notificationService;
 
     private String bearerToken;
 
@@ -322,7 +323,8 @@ class AuthRequiredEndpointsTest {
     }
 
     private void assertNoServiceCalled() {
-        verifyNoInteractions(dataProductTagService, wishlistService, cartService, reportService);
+        verifyNoInteractions(dataProductTagService, wishlistService, cartService, reportService,
+                notificationService);
         // getQuotaStatus 등은 setUp 에서 스텁만 했고 호출은 없어야 한다
         verify(chatService, never()).ask(anyString(), any(), any(), any(), anyString());
         verify(chatService, never()).getQuotaStatus(anyString());
