@@ -128,6 +128,9 @@ class AuthRequiredEndpointsTest {
                 endpoint("찜 추가", () -> post("/api/wishlist/1")),
                 endpoint("찜 삭제", () -> delete("/api/wishlist/1")),
                 endpoint("찜 여부", () -> get("/api/wishlist/1/check")),
+                endpoint("찜 여러 개 삭제", () -> post("/api/wishlist/bulk-delete")
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"productIds\":[1]}")),
+                endpoint("찜 비우기", () -> delete("/api/wishlist")),
 
                 endpoint("장바구니 조회", () -> get("/api/cart")),
                 endpoint("장바구니 추가", () -> post("/api/cart/1")),
