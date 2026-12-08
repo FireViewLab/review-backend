@@ -93,6 +93,7 @@ class AuthRequiredEndpointsTest {
     @MockitoBean com.example.fireview.domain.repurchase.RepurchaseService repurchaseService;
     @MockitoBean ReportService reportService;
     @MockitoBean ChatService chatService;
+    @MockitoBean com.example.fireview.domain.notification.service.NotificationService notificationService;
 
     private String bearerToken;
 
@@ -153,7 +154,9 @@ class AuthRequiredEndpointsTest {
                 endpoint("챗봇 대화 목록", () -> get("/api/chat/sessions")),
                 endpoint("챗봇 대화 내용", () -> get("/api/chat/sessions/1/messages")),
                 endpoint("챗봇 대화 삭제", () -> delete("/api/chat/sessions/1")),
-                endpoint("챗봇 대화 전체 삭제", () -> delete("/api/chat/sessions"))
+                endpoint("챗봇 대화 전체 삭제", () -> delete("/api/chat/sessions")),
+                endpoint("알림 단건 삭제", () -> delete("/api/notifications/1")),
+                endpoint("읽은 알림 일괄 삭제", () -> delete("/api/notifications/me/read"))
         );
     }
 
@@ -320,7 +323,8 @@ class AuthRequiredEndpointsTest {
     }
 
     private void assertNoServiceCalled() {
-        verifyNoInteractions(dataProductTagService, wishlistService, cartService, reportService);
+        verifyNoInteractions(dataProductTagService, wishlistService, cartService, reportService,
+                notificationService);
         // getQuotaStatus 등은 setUp 에서 스텁만 했고 호출은 없어야 한다
         verify(chatService, never()).ask(anyString(), any(), any(), any(), anyString());
         verify(chatService, never()).getQuotaStatus(anyString());
