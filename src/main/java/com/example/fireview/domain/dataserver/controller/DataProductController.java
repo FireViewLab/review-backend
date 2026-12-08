@@ -40,7 +40,7 @@ public class DataProductController {
             | collectionStatus | HTTP | product | 화면 |
             |---|---|---|---|
             | `FRESH` | 200 | 있음 | 그대로 표시 |
-            | `STALE` | 200 | 있음 | 그대로 표시 + "갱신 중" 정도 |
+            | `STALE` | 200 | 있음 | 그대로 표시. `job` 이 `pending`/`running` 일 때만 갱신 대기 표시 |
             | `QUEUED` | 200 | **null** | 로딩 화면. `job.id` 로 완료를 기다린다 |
             | `UNAVAILABLE` | 200 | **null** | 오류 안내. 상품이 없는 게 아니라 못 가져온 것 |
 
@@ -49,6 +49,10 @@ public class DataProductController {
 
             `STALE` 은 실패가 아니다. 쓸 수 있는 데이터가 들어 있고, 최신을 기다리면 화면이
             크롤링 속도에 묶인다.
+            `STALE` 은 갱신 진행을 뜻하지 않는다. Data 서버에서 수집을 멈추면 `job` 이 null 일 수 있다.
+            이때 저장된 상품과 리뷰를 표시하고 폴링하지 않는다. `job.status=failed` 면 `lastError` 를 안내한다.
+            신선도는 Data 서버가 상품·리뷰의 마지막 수집 시각을 각각 판단한다. 상품의
+            `lastCollectedAt` 이 최근이어도 리뷰가 오래됐으면 `STALE` 일 수 있다.
 
             **`springProductId` 는 null 일 수 있다.** 찜·장바구니에 쓸 Spring 쪽 번호인데,
             아직 아무도 찜하지 않은 상품은 번호가 없다. 상품을 열어보기만 해도 번호를 만들면
