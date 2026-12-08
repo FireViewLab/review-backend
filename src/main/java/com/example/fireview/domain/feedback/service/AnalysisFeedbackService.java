@@ -118,4 +118,23 @@ public class AnalysisFeedbackService {
         }
         return AnalysisFeedbackResponse.from(feedback);
     }
+
+    /**
+     * 내 분석 피드백 취소. 관리자가 검토를 시작하기 전(접수)까지만 된다.
+     * 없으면 404, 남의 피드백이면 403 — 단건 조회와 같은 기준이다.
+     * 행을 지우므로 취소한 뒤 같은 리뷰에 다시 피드백할 수 있다.
+     */
+    @Transactional
+    public void cancelMyFeedback(Long feedbackId, String email) {
+        User user = userService.findByEmail(email);
+        AnalysisFeedback feedback = feedbackRepository.findById(feedbackId)
+                .orElseThrow(() -> new CustomException(ErrorCode.FEEDBACK_NOT_FOUND));
+        if (!feedback.getSubmitter().getId().equals(user.getId())) {
+            throw new CustomException(ErrorCode.REPORT_FORBIDDEN);
+        }
+        if (!feedback.isCancelable()) {
+            throw new CustomException(ErrorCode.FEEDBACK_NOT_CANCELABLE);
+        }
+        feedbackRepository.delete(feedback);
+    }
 }
