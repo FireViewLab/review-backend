@@ -146,6 +146,7 @@ Spring Data `Page` 를 그대로 직렬화한다. 요청은 쿼리 파라미터.
 | `REPORT_ALREADY_EXISTS` | 409 | 이미 신고한 리뷰 |
 | `REPORT_FORBIDDEN` | 403 | 본인 신고만 조회 가능 |
 | `REPORT_NOT_CANCELABLE` | 409 | 검토가 시작된 신고는 취소 불가 |
+| `FEEDBACK_NOT_CANCELABLE` | 409 | 검토가 시작된 분석 피드백은 취소 불가 |
 | `WISHLIST_ALREADY_EXISTS` | 409 | 이미 찜한 상품 |
 | `WISHLIST_NOT_FOUND` | 404 | 찜 목록에 없음 |
 | `CART_ITEM_NOT_FOUND` | 404 | 장바구니에 없음 |
@@ -966,6 +967,7 @@ LLM 을 부르지 않으므로 빠르고, 쿼터를 깎지 않는다. 채팅 화
 | POST | `/api/analysis-feedbacks/external/{platform}/{productId}/reviews/{externalReviewId}` | 분석 결과 피드백 (Data 서버 리뷰, 6-3 절) |
 | GET | `/api/analysis-feedbacks/me` | 내 분석 피드백 목록 |
 | GET | `/api/analysis-feedbacks/me/{feedbackId}` | 내 분석 피드백 상세 |
+| DELETE | `/api/analysis-feedbacks/me/{feedbackId}` | 내 분석 피드백 취소 (접수 상태에서만) |
 | GET | `/api/feedback/me` | **통합** 피드백 현황 (신고 + 분석 피드백) |
 
 **POST `/api/reports/reviews/{reviewId}`** — `ReportCreateRequest`
@@ -978,6 +980,8 @@ LLM 을 부르지 않으므로 빠르고, 쿼터를 깎지 않는다. 채팅 화
 `detail` 은 20~500자 제약이 있다.
 
 **DELETE `/api/reports/me/{reportId}`** — 내 신고 취소. 관리자가 검토를 시작하기 전(`PENDING`)까지만 되고, 그 뒤에는 `409 REPORT_NOT_CANCELABLE` 이다. 남의 신고나 없는 신고는 `404 REPORT_NOT_FOUND`. 신고 행을 지우므로 취소한 뒤 같은 리뷰를 다시 신고할 수 있다.
+
+**DELETE `/api/analysis-feedbacks/me/{feedbackId}`** — 내 분석 피드백 취소. `SUBMITTED` 상태에서만 되고, 그 뒤에는 `409 FEEDBACK_NOT_CANCELABLE` 이다. 없으면 `404 FEEDBACK_NOT_FOUND`, 남의 피드백이면 `403` (단건 조회와 같은 기준). 근거 신호까지 함께 지워지고, 취소한 뒤 같은 리뷰에 다시 피드백할 수 있다.
 
 **GET `/api/feedback/me`** → `Page<UnifiedFeedbackResponse>` — 신고와 분석 피드백을 한 화면에 보여줄 때 사용
 
