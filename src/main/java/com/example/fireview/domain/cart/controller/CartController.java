@@ -2,10 +2,12 @@ package com.example.fireview.domain.cart.controller;
 
 import com.example.fireview.domain.cart.dto.CartItemResponse;
 import com.example.fireview.domain.cart.dto.CartSummaryResponse;
+import com.example.fireview.domain.cart.dto.request.CartBulkDeleteRequest;
 import com.example.fireview.domain.cart.service.CartService;
 import com.example.fireview.domain.wishlist.dto.WishlistResponse;
 import com.example.fireview.domain.wishlist.service.WishlistCartMoveService;
 import com.example.fireview.global.response.ApiResponse;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -80,6 +82,19 @@ public class CartController {
             @AuthenticationPrincipal Jwt jwt) {
         cartService.clearCart(jwt.getSubject());
         return ApiResponse.ok("장바구니를 비웠습니다.");
+    }
+
+    /**
+     * 장바구니 여러 개 삭제. DELETE 에 본문을 싣지 않으려고 POST 로 받는다.
+     * 장바구니에 없는 번호는 무시하고, 합계를 다시 그릴 수 있게 남은 장바구니를 준다
+     * POST /api/cart/bulk-delete
+     */
+    @PostMapping("/bulk-delete")
+    public ApiResponse<CartSummaryResponse> removeFromCart(
+            @Valid @RequestBody CartBulkDeleteRequest request,
+            @AuthenticationPrincipal Jwt jwt) {
+        return ApiResponse.success("선택한 상품을 장바구니에서 삭제했습니다.",
+                cartService.removeFromCart(jwt.getSubject(), request.productIds()));
     }
 
     /**
