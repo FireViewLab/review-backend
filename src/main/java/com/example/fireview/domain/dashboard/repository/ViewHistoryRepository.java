@@ -10,8 +10,6 @@ import org.springframework.data.repository.query.Param;
 import java.util.List;
 
 public interface ViewHistoryRepository extends JpaRepository<ViewHistory, Long> {
-    List<ViewHistory> findTop10ByUser_IdOrderByViewedAtDesc(Long userId);
-
     /**
      * 최근 본 상품 번호. 같은 상품을 여러 번 봤어도 한 번만, 마지막으로 본 시각 순으로 준다.
      * 조회 기록을 그대로 자르면 한 상품을 반복해 본 만큼 다른 상품이 밀려난다.
