@@ -152,6 +152,7 @@ class AuthRequiredEndpointsTest {
                         .contentType(MediaType.APPLICATION_JSON).content(REPORT_BODY)),
                 endpoint("내 신고 목록", () -> get("/api/reports/me")),
                 endpoint("내 신고 상세", () -> get("/api/reports/me/1")),
+                endpoint("내 신고 취소", () -> delete("/api/reports/me/1")),
 
                 endpoint("챗봇 질문", () -> post("/api/chat/messages")
                         .contentType(MediaType.APPLICATION_JSON).content(CHAT_BODY)),
