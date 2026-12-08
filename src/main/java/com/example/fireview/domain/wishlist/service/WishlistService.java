@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
@@ -66,6 +67,20 @@ public class WishlistService {
             throw new CustomException(ErrorCode.WISHLIST_NOT_FOUND);
         }
         wishlistRepository.deleteByUser_IdAndProduct_Id(user.getId(), productId);
+    }
+
+    /** 고른 상품들을 찜에서 뺀다. 찜에 없는 번호는 무시하고 실제로 지운 수를 돌려준다 */
+    @Transactional
+    public int removeWishlists(String userEmail, List<Long> productIds) {
+        User user = userService.findByEmail(userEmail);
+        return wishlistRepository.deleteOfUserAndProducts(user.getId(), Set.copyOf(productIds));
+    }
+
+    /** 찜 전체 비우기. 지운 수를 돌려준다. 비어 있으면 0 */
+    @Transactional
+    public int clearWishlist(String userEmail) {
+        User user = userService.findByEmail(userEmail);
+        return wishlistRepository.deleteAllOfUser(user.getId());
     }
 
     /** 찜 여부 확인 */

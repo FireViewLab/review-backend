@@ -254,7 +254,13 @@ https://re-view.kr/oauth2/callback?error=server_error
 | GET | `/api/search?keyword=` | 네이버 쇼핑 통합 검색 |
 | GET | `/api/dashboard` | 대시보드 (추천/최근/위험 상품 + 인기 키워드) |
 | GET | `/api/dashboard/keywords` | 인기 검색어 |
+| DELETE | `/api/dashboard/recent-views/{productId}` | 최근 본 상품에서 한 상품 삭제 — **인증 필요** |
+| DELETE | `/api/dashboard/recent-views` | 최근 본 상품 전체 비우기 — **인증 필요** |
 | GET | `/api/landing/stats` | 랜딩 통계 |
+
+### 최근 본 상품 삭제
+
+대시보드의 `recentProducts` 는 상품을 열 때마다 쌓이는 조회 기록이다. 한 상품을 지우면 그 상품을 여러 번 본 기록이 모두 지워진다. 본 적 없는 상품을 지워도 200 이다. 대시보드 조회는 공개지만 삭제는 내 기록이라 토큰이 없으면 401 이다.
 
 ### `/api/products` 는 Data 서버 상품을 내려준다
 
@@ -351,6 +357,8 @@ Data 서버는 사유가 없으면 `"reasons": []` 를 그대로 줍니다. 그�
   "riskyProducts": [ ], "popularKeywords": ["니트", "패딩"]
 }
 ```
+
+`recentProducts` 는 로그인 사용자에게만 채워진다. 같은 상품을 여러 번 열어도 한 번만, 마지막으로 연 순서대로 최대 10개다.
 
 ---
 
@@ -848,6 +856,8 @@ LLM 을 부르지 않으므로 빠르고, 쿼터를 깎지 않는다. 채팅 화
 | POST | `/api/wishlist/{productId}` | 찜 추가 |
 | DELETE | `/api/wishlist/{productId}` | 찜 해제 |
 | GET | `/api/wishlist/{productId}/check` | 찜 여부 확인 |
+| POST | `/api/wishlist/bulk-delete` | 찜 여러 개 삭제 (`{ "productIds": [3, 5] }`) |
+| DELETE | `/api/wishlist` | 찜 전체 비우기 |
 | POST | `/api/wishlist/{productId}/to-cart?quantity=1` | 찜 → 장바구니로 옮기기 |
 | GET | `/api/cart` | 장바구니 조회 |
 | POST | `/api/cart/{productId}` | 장바구니 추가 |
@@ -872,6 +882,12 @@ LLM 을 부르지 않으므로 빠르고, 쿼터를 깎지 않는다. 채팅 화
 | `TRUST_DESC` | 리뷰 신뢰도(`avgRti`) 높은 순 |
 
 가격·신뢰도가 없는(분석 전) 상품은 방향과 관계없이 맨 뒤다. 값이 같으면 최근에 찜한 것이 앞이다. 없는 값은 400. 응답 모양(배열)은 그대로다.
+
+**찜 여러 개 삭제·비우기**
+
+- 여러 개 삭제는 본문을 싣기 위해 DELETE 가 아니라 POST 다. `productIds` 는 1~100개이고 null 이 섞이면 400 이다.
+- 찜에 없는 번호는 무시한다. 단건 삭제(`DELETE /api/wishlist/{productId}`)는 없으면 404 지만, 여러 개 삭제는 일부가 이미 빠졌다고 전체를 실패시키지 않는다.
+- 두 API 모두 실제로 지운 개수를 `data` 로 준다.
 
 **`CartSummaryResponse`**
 
@@ -974,7 +990,7 @@ LLM 을 부르지 않으므로 빠르고, 쿼터를 깎지 않는다. 채팅 화
 
 | Method | Path | 설명 |
 |--------|------|------|
-| GET | `/api/notifications/me` | 내 알림 목록 (페이징) |
+| GET | `/api/notifications/me` | 내 알림 목록 (페이징, `?category=&unreadOnly=` 필터) |
 | GET | `/api/notifications/me/unread-count` | 안 읽은 알림 수 |
 | PATCH | `/api/notifications/{notificationId}/read` | 단건 읽음 |
 | PATCH | `/api/notifications/me/read-all` | 전체 읽음 |
@@ -985,12 +1001,32 @@ LLM 을 부르지 않으므로 빠르고, 쿼터를 깎지 않는다. 채팅 화
 
 ```json
 { "notificationId": 1, "type": "ANALYSIS_COMPLETE", "typeDescription": "AI 분석 완료",
+  "category": "ANALYSIS",
   "title": "AI 분석이 완료되었습니다", "message": "'베이직 니트'의 분석 결과를 확인하세요.",
   "isRead": false, "targetUrl": "/products/7195971829",
   "createdAt": "2026-09-30T10:00:00" }
 ```
 
 `targetUrl` 은 알림 클릭 시 이동할 프론트 경로다.
+
+**목록 필터**
+
+`GET /api/notifications/me?category=REPORT&unreadOnly=true`
+
+| 파라미터 | 기본값 | 설명 |
+|---|---|---|
+| `category` | 없음(전체) | 아래 분류 중 하나. 없는 값이면 400 |
+| `unreadOnly` | `false` | `true` 면 안 읽은 알림만 |
+
+최신순으로 고정한다. 분류는 응답의 `category` 와 같아서 탭을 만들 때 그대로 쓰면 된다.
+
+| 분류 | 묶는 타입 |
+|---|---|
+| `REPORT` | `REPORT_*` |
+| `ANALYSIS_FEEDBACK` | `ANALYSIS_FEEDBACK_*` |
+| `ANALYSIS` | `ANALYSIS_COMPLETE` / `ANALYSIS_FAILED` |
+| `RISKY_PRODUCT` | `RISKY_PRODUCT_DETECTED` |
+| `SYSTEM` | `SYSTEM` |
 
 **알림 타입**
 
