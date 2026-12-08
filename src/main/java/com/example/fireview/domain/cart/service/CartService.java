@@ -27,6 +27,9 @@ import java.util.Set;
 @Transactional(readOnly = true)
 public class CartService {
 
+    /** 사용자가 직접 담거나 바꿀 수 있는 한 상품의 최대 수량 */
+    public static final int MAX_QUANTITY = 99;
+
     private final CartRepository cartRepository;
     private final UserService userService;
     private final ProductService productService;
@@ -47,9 +50,24 @@ public class CartService {
     /** 장바구니 상품 추가 */
     @Transactional
     public CartItemResponse addToCart(String userEmail, Long productId, int quantity) {
+        // 예전에는 검사가 없어 quantity=-5 로 담으면 담긴 수량이 줄거나 음수가 됐다
         User user = userService.findByEmail(userEmail);
+        checkManualAdd(user, productId, quantity);
         Product product = productService.findById(productId);
         return add(user, product, quantity, CartEvent.MANUAL);
+    }
+
+    /**
+     * 사용자가 직접 담을 때(담기·찜에서 옮기기)의 수량 검사. 한 번에 1~99개, 담긴 것과 합쳐도 99개까지.
+     * 예약 자동 담기는 쓰지 않는다 — 상한에 걸려 예약이 매번 실패하면 안 되기 때문이다.
+     *
+     * <p>합계는 사용자 잠금({@link #add}) 전에 읽은 값이라, 같은 상품을 동시에 담으면 드물게 99를 넘을 수 있다.
+     */
+    public void checkManualAdd(User user, Long productId, int quantity) {
+        if (quantity < 1 || quantity > MAX_QUANTITY) throw new CustomException(ErrorCode.INVALID_INPUT);
+        int already = cartRepository.findByUser_IdAndProduct_Id(user.getId(), productId)
+                .map(CartItem::getQuantity).orElse(0);
+        if (already + quantity > MAX_QUANTITY) throw new CustomException(ErrorCode.INVALID_INPUT);
     }
 
     /**
@@ -90,7 +108,7 @@ public class CartService {
     /** 수량 변경 */
     @Transactional
     public CartItemResponse updateQuantity(String userEmail, Long productId, int quantity) {
-        if (quantity < 1) throw new CustomException(ErrorCode.INVALID_INPUT);
+        if (quantity < 1 || quantity > MAX_QUANTITY) throw new CustomException(ErrorCode.INVALID_INPUT);
 
         User user = userService.findByEmail(userEmail);
         CartItem item = cartRepository.findByUser_IdAndProduct_Id(user.getId(), productId)

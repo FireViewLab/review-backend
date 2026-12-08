@@ -146,4 +146,17 @@ class WishlistCartMoveServiceTest {
                 .extracting(e -> ((CustomException) e).getErrorCode())
                 .isEqualTo(ErrorCode.CART_ITEM_NOT_FOUND);
     }
+
+    @Test
+    void 옮기면서_장바구니_수량이_99개를_넘으면_막고_찜은_남긴다() {
+        wish();
+        cart(98);
+
+        assertThatThrownBy(() -> service.moveToCart(EMAIL, 10L, 5))
+                .isInstanceOf(CustomException.class)
+                .extracting(e -> ((CustomException) e).getErrorCode())
+                .isEqualTo(ErrorCode.INVALID_INPUT);
+        assertThat(wishlists.count()).isEqualTo(1);
+        assertThat(carts.findByUser_IdAndProduct_Id(user.getId(), 10L).orElseThrow().getQuantity()).isEqualTo(98);
+    }
 }
