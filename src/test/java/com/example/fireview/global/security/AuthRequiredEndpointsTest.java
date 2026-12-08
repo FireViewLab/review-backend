@@ -153,7 +153,9 @@ class AuthRequiredEndpointsTest {
                 endpoint("챗봇 대화 목록", () -> get("/api/chat/sessions")),
                 endpoint("챗봇 대화 내용", () -> get("/api/chat/sessions/1/messages")),
                 endpoint("챗봇 대화 삭제", () -> delete("/api/chat/sessions/1")),
-                endpoint("챗봇 대화 전체 삭제", () -> delete("/api/chat/sessions"))
+                endpoint("챗봇 대화 전체 삭제", () -> delete("/api/chat/sessions")),
+                endpoint("알림 단건 삭제", () -> delete("/api/notifications/1")),
+                endpoint("읽은 알림 일괄 삭제", () -> delete("/api/notifications/me/read"))
         );
     }
 
