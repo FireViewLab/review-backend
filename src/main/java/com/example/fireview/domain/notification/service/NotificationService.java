@@ -3,6 +3,7 @@ package com.example.fireview.domain.notification.service;
 import com.example.fireview.domain.notification.dto.response.NotificationResponse;
 import com.example.fireview.domain.notification.dto.response.UnreadCountResponse;
 import com.example.fireview.domain.notification.entity.Notification;
+import com.example.fireview.domain.notification.entity.NotificationCategory;
 import com.example.fireview.domain.notification.entity.NotificationType;
 import com.example.fireview.domain.notification.repository.NotificationRepository;
 import com.example.fireview.domain.notification.util.NotificationSettingChecker;
@@ -18,6 +19,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.EnumSet;
+import java.util.Set;
+
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -30,11 +34,18 @@ public class NotificationService {
 
     // ── 조회 ─────────────────────────────────────────────────────────────────
 
-    /** 내 알림 목록 (페이징) */
-    public Page<NotificationResponse> getMyNotifications(String userEmail, Pageable pageable) {
+    /**
+     * 내 알림 목록을 분류·안 읽음으로 거른다(페이징).
+     *
+     * @param category   null 이면 모든 분류
+     * @param unreadOnly true 면 안 읽은 알림만
+     */
+    public Page<NotificationResponse> getMyNotifications(String userEmail, NotificationCategory category,
+                                                         boolean unreadOnly, Pageable pageable) {
         User user = userService.findByEmail(userEmail);
+        Set<NotificationType> types = category == null ? EnumSet.allOf(NotificationType.class) : category.types();
         return notificationRepository
-                .findByReceiver_IdOrderByCreatedAtDesc(user.getId(), pageable)
+                .findFiltered(user.getId(), types, unreadOnly, pageable)
                 .map(NotificationResponse::from);
     }
 
