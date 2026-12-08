@@ -30,6 +30,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -111,5 +112,32 @@ class AnalysisFeedbackEndpointsTest {
                         .contentType(MediaType.APPLICATION_JSON).content(BODY))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.errorCode").value("PRODUCT_NOT_COLLECTED"));
+    }
+
+    @Test
+    void 내_분석_피드백을_취소한다() throws Exception {
+        mockMvc.perform(delete("/api/analysis-feedbacks/me/7").header(HttpHeaders.AUTHORIZATION, bearerToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true));
+
+        verify(analysisFeedbackService).cancelMyFeedback(7L, EMAIL);
+    }
+
+    @Test
+    void 검토가_시작된_분석_피드백_취소는_409() throws Exception {
+        org.mockito.Mockito.doThrow(new CustomException(ErrorCode.FEEDBACK_NOT_CANCELABLE))
+                .when(analysisFeedbackService).cancelMyFeedback(org.mockito.ArgumentMatchers.anyLong(), anyString());
+
+        mockMvc.perform(delete("/api/analysis-feedbacks/me/7").header(HttpHeaders.AUTHORIZATION, bearerToken))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.errorCode").value("FEEDBACK_NOT_CANCELABLE"));
+    }
+
+    @Test
+    void 토큰_없이_취소하면_401() throws Exception {
+        mockMvc.perform(delete("/api/analysis-feedbacks/me/7"))
+                .andExpect(status().isUnauthorized());
+
+        verifyNoInteractions(analysisFeedbackService);
     }
 }
