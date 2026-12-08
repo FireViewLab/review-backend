@@ -694,6 +694,39 @@ class ChatServiceTest {
     }
 
     @Test
+    void 내_대화의_제목을_바꾼다() {
+        ChatSession mine = ChatSession.builder().id(5L).user(user).title("샘플 상품에 대한 대화").build();
+        when(sessionRepository.findById(5L)).thenReturn(Optional.of(mine));
+
+        ChatSession renamed = service.renameSession(EMAIL, 5L, " 겨울 니트 비교 ");
+
+        assertThat(renamed.getTitle()).isEqualTo("겨울 니트 비교");
+    }
+
+    @Test
+    void 남의_대화_제목은_바꿀_수_없다() {
+        User other = User.builder().id(99L).email("other@test.com").build();
+        ChatSession theirs = ChatSession.builder().id(5L).user(other).title("남의 대화").build();
+        when(sessionRepository.findById(5L)).thenReturn(Optional.of(theirs));
+
+        assertThatThrownBy(() -> service.renameSession(EMAIL, 5L, "바꾼 제목"))
+                .isInstanceOf(CustomException.class)
+                .extracting(e -> ((CustomException) e).getErrorCode())
+                .isEqualTo(ErrorCode.CHAT_SESSION_FORBIDDEN);
+        assertThat(theirs.getTitle()).isEqualTo("남의 대화");
+    }
+
+    @Test
+    void 없는_대화_제목을_바꾸면_404다() {
+        when(sessionRepository.findById(5L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.renameSession(EMAIL, 5L, "바꾼 제목"))
+                .isInstanceOf(CustomException.class)
+                .extracting(e -> ((CustomException) e).getErrorCode())
+                .isEqualTo(ErrorCode.CHAT_SESSION_NOT_FOUND);
+    }
+
+    @Test
     void 전체_삭제는_내_대화만_지우고_수를_돌려준다() {
         when(sessionRepository.findIdsByUserId(1L)).thenReturn(List.of(5L, 6L));
         when(sessionRepository.deleteByIds(List.of(5L, 6L))).thenReturn(2);

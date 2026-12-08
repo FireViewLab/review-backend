@@ -53,6 +53,11 @@ public class ChatSession {
         this.lastMessageAt = LocalDateTime.now();
     }
 
+    /** 사용자가 정한 제목으로 바꾼다. 앞뒤 공백은 지운다. 마지막 대화 시각은 그대로 둔다 */
+    public void rename(String newTitle) {
+        this.title = newTitle.strip();
+    }
+
     public boolean isOwnedBy(User other) {
         return user != null && other != null && user.getId().equals(other.getId());
     }

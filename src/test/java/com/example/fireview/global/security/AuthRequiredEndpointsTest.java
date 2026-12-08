@@ -54,6 +54,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -153,6 +154,8 @@ class AuthRequiredEndpointsTest {
                 endpoint("챗봇 사용량", () -> get("/api/chat/quota")),
                 endpoint("챗봇 대화 목록", () -> get("/api/chat/sessions")),
                 endpoint("챗봇 대화 내용", () -> get("/api/chat/sessions/1/messages")),
+                endpoint("챗봇 대화 제목 변경", () -> patch("/api/chat/sessions/1")
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"title\":\"제목\"}")),
                 endpoint("챗봇 대화 삭제", () -> delete("/api/chat/sessions/1")),
                 endpoint("챗봇 대화 전체 삭제", () -> delete("/api/chat/sessions")),
                 endpoint("알림 단건 삭제", () -> delete("/api/notifications/1")),
@@ -330,5 +333,6 @@ class AuthRequiredEndpointsTest {
         verify(chatService, never()).getQuotaStatus(anyString());
         verify(chatService, never()).getMySessions(anyString(), any());
         verify(chatService, never()).getMessages(anyString(), anyLong());
+        verify(chatService, never()).renameSession(anyString(), anyLong(), anyString());
     }
 }

@@ -1,6 +1,7 @@
 package com.example.fireview.domain.chat.controller;
 
 import com.example.fireview.domain.chat.dto.request.ChatRequest;
+import com.example.fireview.domain.chat.dto.request.ChatSessionTitleRequest;
 import com.example.fireview.domain.chat.dto.response.ChatMessageResponse;
 import com.example.fireview.domain.chat.dto.response.ChatQuotaResponse;
 import com.example.fireview.domain.chat.dto.response.ChatResponse;
@@ -176,6 +177,19 @@ public class ChatController {
         List<ChatMessageResponse> messages = chatService.getMessages(jwt.getSubject(), sessionId)
                 .stream().map(ChatMessageResponse::from).toList();
         return ApiResponse.success(messages);
+    }
+
+    @Operation(summary = "대화 제목 변경", description = """
+            대화 제목을 바꾼다. 앞뒤 공백은 지우고 100자까지 받는다. 빈 제목은 400.
+            본인 대화가 아니면 403, 없으면 404. 목록 순서(마지막 대화 시각)는 바뀌지 않는다.
+            """)
+    @PatchMapping("/sessions/{sessionId}")
+    public ApiResponse<Void> renameSession(
+            @PathVariable Long sessionId,
+            @Valid @RequestBody ChatSessionTitleRequest request,
+            @AuthenticationPrincipal Jwt jwt) {
+        chatService.renameSession(jwt.getSubject(), sessionId, request.title());
+        return ApiResponse.ok("대화 제목을 바꿨습니다.");
     }
 
     @Operation(summary = "대화 삭제", description = """

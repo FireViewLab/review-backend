@@ -570,6 +570,7 @@ Spring DB 에 그 리뷰 행이 없고, 본문을 클라이언트에게 받으�
 | GET | `/api/chat/quota` | 오늘 남은 사용량 |
 | GET | `/api/chat/sessions` | 내 대화 목록 (페이징) |
 | GET | `/api/chat/sessions/{sessionId}/messages` | 대화 내용 |
+| PATCH | `/api/chat/sessions/{sessionId}` | 대화 제목 변경 (본인 것만) |
 | DELETE | `/api/chat/sessions/{sessionId}` | 대화 삭제 (본인 것만) |
 | DELETE | `/api/chat/sessions` | 내 대화 전체 삭제 |
 
@@ -720,6 +721,8 @@ LLM 을 부르지 않으므로 빠르고, 쿼터를 깎지 않는다. 채팅 화
 ```
 
 - `productName`·`productImageUrl` 은 상품 없는 대화이거나 서버에 번호표가 없는 상품(목록·검색에 한 번도 오르지 않은 상품)이면 **null** 이다(#275). null 이면 상세를 따로 불러 채운다.
+
+**PATCH `/api/chat/sessions/{sessionId}`** → `ApiResponse<Void>`. 요청 `{ "title": "겨울 니트 비교" }`. 앞뒤 공백을 지우고 저장하며 1~100자다(빈 제목·초과는 `400 INVALID_INPUT`). 남의 대화면 `403 CHAT_SESSION_FORBIDDEN`, 없으면 `404 CHAT_SESSION_NOT_FOUND`. `lastMessageAt` 은 바뀌지 않으므로 목록 순서도 그대로다.
 
 **DELETE `/api/chat/sessions/{sessionId}`** → `ApiResponse<Void>`. 메시지까지 지운다. 남의 대화면 `403 CHAT_SESSION_FORBIDDEN`, 없으면 `404 CHAT_SESSION_NOT_FOUND`.
 
