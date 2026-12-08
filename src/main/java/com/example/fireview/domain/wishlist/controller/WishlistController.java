@@ -1,6 +1,8 @@
 package com.example.fireview.domain.wishlist.controller;
 
+import com.example.fireview.domain.cart.dto.CartItemResponse;
 import com.example.fireview.domain.wishlist.dto.WishlistResponse;
+import com.example.fireview.domain.wishlist.service.WishlistCartMoveService;
 import com.example.fireview.domain.wishlist.service.WishlistService;
 import com.example.fireview.global.response.ApiResponse;
 import lombok.RequiredArgsConstructor;
@@ -20,6 +22,7 @@ import java.util.Map;
 public class WishlistController {
 
     private final WishlistService wishlistService;
+    private final WishlistCartMoveService moveService;
 
     /**
      * 찜 목록 조회
@@ -54,6 +57,19 @@ public class WishlistController {
             @AuthenticationPrincipal Jwt jwt) {
         wishlistService.removeWishlist(jwt.getSubject(), productId);
         return ApiResponse.ok("찜 목록에서 삭제됐습니다.");
+    }
+
+    /**
+     * 찜한 상품을 장바구니로 옮긴다. 장바구니에 이미 있으면 수량을 더하고, 찜에서는 뺀다
+     * POST /api/wishlist/{productId}/to-cart?quantity=1
+     */
+    @PostMapping("/{productId}/to-cart")
+    public ApiResponse<CartItemResponse> moveToCart(
+            @PathVariable Long productId,
+            @RequestParam(defaultValue = "1") int quantity,
+            @AuthenticationPrincipal Jwt jwt) {
+        return ApiResponse.success("장바구니로 옮겼습니다.",
+                moveService.moveToCart(jwt.getSubject(), productId, quantity));
     }
 
     /**
