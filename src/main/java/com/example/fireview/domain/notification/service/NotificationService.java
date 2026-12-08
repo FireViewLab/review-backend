@@ -64,6 +64,25 @@ public class NotificationService {
         notificationRepository.markAllAsRead(user.getId());
     }
 
+    // ── 삭제 ─────────────────────────────────────────────────────────────────
+
+    /** 단건 삭제. 남의 알림은 없는 알림과 같게 404 로 답한다 */
+    @Transactional
+    public void deleteNotification(Long notificationId, String userEmail) {
+        User user = userService.findByEmail(userEmail);
+        Notification notification = notificationRepository
+                .findByIdAndReceiver_Id(notificationId, user.getId())
+                .orElseThrow(() -> new CustomException(ErrorCode.NOTIFICATION_NOT_FOUND));
+        notificationRepository.delete(notification);
+    }
+
+    /** 읽은 알림 일괄 삭제. 지운 개수를 돌려준다 */
+    @Transactional
+    public int deleteReadNotifications(String userEmail) {
+        User user = userService.findByEmail(userEmail);
+        return notificationRepository.deleteReadOfUser(user.getId());
+    }
+
     // ── 알림 생성 (내부 호출용) ───────────────────────────────────────────────
 
     /**
