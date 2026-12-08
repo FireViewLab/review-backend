@@ -955,7 +955,7 @@ LLM 을 부르지 않으므로 빠르고, 쿼터를 깎지 않는다. 채팅 화
 
 | Method | Path | 설명 |
 |--------|------|------|
-| GET | `/api/notifications/me` | 내 알림 목록 (페이징) |
+| GET | `/api/notifications/me` | 내 알림 목록 (페이징, `?category=&unreadOnly=` 필터) |
 | GET | `/api/notifications/me/unread-count` | 안 읽은 알림 수 |
 | PATCH | `/api/notifications/{notificationId}/read` | 단건 읽음 |
 | PATCH | `/api/notifications/me/read-all` | 전체 읽음 |
@@ -966,12 +966,32 @@ LLM 을 부르지 않으므로 빠르고, 쿼터를 깎지 않는다. 채팅 화
 
 ```json
 { "notificationId": 1, "type": "ANALYSIS_COMPLETE", "typeDescription": "AI 분석 완료",
+  "category": "ANALYSIS",
   "title": "AI 분석이 완료되었습니다", "message": "'베이직 니트'의 분석 결과를 확인하세요.",
   "isRead": false, "targetUrl": "/products/7195971829",
   "createdAt": "2026-09-30T10:00:00" }
 ```
 
 `targetUrl` 은 알림 클릭 시 이동할 프론트 경로다.
+
+**목록 필터**
+
+`GET /api/notifications/me?category=REPORT&unreadOnly=true`
+
+| 파라미터 | 기본값 | 설명 |
+|---|---|---|
+| `category` | 없음(전체) | 아래 분류 중 하나. 없는 값이면 400 |
+| `unreadOnly` | `false` | `true` 면 안 읽은 알림만 |
+
+최신순으로 고정한다. 분류는 응답의 `category` 와 같아서 탭을 만들 때 그대로 쓰면 된다.
+
+| 분류 | 묶는 타입 |
+|---|---|
+| `REPORT` | `REPORT_*` |
+| `ANALYSIS_FEEDBACK` | `ANALYSIS_FEEDBACK_*` |
+| `ANALYSIS` | `ANALYSIS_COMPLETE` / `ANALYSIS_FAILED` |
+| `RISKY_PRODUCT` | `RISKY_PRODUCT_DETECTED` |
+| `SYSTEM` | `SYSTEM` |
 
 **알림 타입**
 
