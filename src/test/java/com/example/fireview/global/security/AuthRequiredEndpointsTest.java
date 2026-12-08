@@ -222,7 +222,7 @@ class AuthRequiredEndpointsTest {
     void 토큰의_subject_가_컨트롤러에_사용자_식별자로_전달된다() throws Exception {
         mockMvc.perform(get("/api/wishlist").header(HttpHeaders.AUTHORIZATION, bearerToken))
                 .andExpect(status().isOk());
-        verify(wishlistService).getWishlist(EMAIL);
+        verify(wishlistService).getWishlist(EMAIL, null);
 
         mockMvc.perform(post("/api/reports/external/kurly/1000146248/reviews/r-1")
                         .header(HttpHeaders.AUTHORIZATION, bearerToken)

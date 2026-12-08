@@ -1,6 +1,7 @@
 package com.example.fireview.domain.wishlist.controller;
 
 import com.example.fireview.domain.wishlist.dto.WishlistResponse;
+import com.example.fireview.domain.wishlist.dto.WishlistSort;
 import com.example.fireview.domain.wishlist.service.WishlistService;
 import com.example.fireview.global.response.ApiResponse;
 import lombok.RequiredArgsConstructor;
@@ -22,13 +23,14 @@ public class WishlistController {
     private final WishlistService wishlistService;
 
     /**
-     * 찜 목록 조회
-     * GET /api/wishlist
+     * 찜 목록 조회. sort 를 빼면 최근에 찜한 순
+     * GET /api/wishlist?sort=LATEST|OLDEST|PRICE_ASC|PRICE_DESC|TRUST_DESC
      */
     @GetMapping
     public ApiResponse<List<WishlistResponse>> getWishlist(
+            @RequestParam(required = false) WishlistSort sort,
             @AuthenticationPrincipal Jwt jwt) {
-        return ApiResponse.success(wishlistService.getWishlist(jwt.getSubject()));
+        return ApiResponse.success(wishlistService.getWishlist(jwt.getSubject(), sort));
     }
 
     /**
