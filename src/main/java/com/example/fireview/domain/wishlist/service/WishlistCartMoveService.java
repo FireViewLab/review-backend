@@ -35,14 +35,10 @@ public class WishlistCartMoveService {
      */
     @Transactional
     public CartItemResponse moveToCart(String userEmail, Long productId, int quantity) {
-        if (quantity < 1 || quantity > CartService.MAX_QUANTITY) throw new CustomException(ErrorCode.INVALID_INPUT);
         User user = userService.findByEmail(userEmail);
         Wishlist wishlist = wishlistRepository.findByUser_IdAndProduct_Id(user.getId(), productId)
                 .orElseThrow(() -> new CustomException(ErrorCode.WISHLIST_NOT_FOUND));
-        // 직접 담기와 같은 상한. cartService.add 는 예약 자동 담기도 쓰므로 상한을 거기 두지 않는다
-        int already = cartRepository.findByUser_IdAndProduct_Id(user.getId(), productId)
-                .map(CartItem::getQuantity).orElse(0);
-        if (already + quantity > CartService.MAX_QUANTITY) throw new CustomException(ErrorCode.INVALID_INPUT);
+        cartService.checkManualAdd(user, productId, quantity);
 
         CartItemResponse added = cartService.add(user, wishlist.getProduct(), quantity, CartEvent.MANUAL);
         wishlistRepository.delete(wishlist);
